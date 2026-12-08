@@ -1,0 +1,56 @@
+
+name: DevOps Automation Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python3 -m venv venv
+          ./venv/bin/pip install -r requirements.txt
+
+      - name: Validate Python scripts
+        run: ./venv/bin/python -m compileall python/
+
+      - name: Validate Bash scripts
+        run: |
+          bash -n bash/deploy.sh
+          bash -n bash/server_health.sh
+
+      - name: Start Minikube
+        uses: medyagh/setup-minikube@latest
+        with:
+          driver: docker
+
+      - name: Deploy application
+        run: bash bash/deploy.sh
+
+      - name: Server health check
+        run: |
+          minikube cp bash/server_health.sh /tmp/server_health.sh
+          minikube ssh -- "bash /tmp/server_health.sh"
+
+      - name: Clean up
+        if: always()
+        run: minikube delete
+
