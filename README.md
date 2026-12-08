@@ -391,7 +391,7 @@ The monitoring toolkit performs read-only Kubernetes health checks within the de
 
 ## 👨‍💻 Author
 
-**Mina Makram**
+**Mina Bisa**
 
 DevOps & Cloud Engineering
 
